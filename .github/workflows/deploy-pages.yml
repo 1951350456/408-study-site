@@ -7,9 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: pages
@@ -17,26 +15,26 @@ concurrency:
 
 jobs:
   deploy:
-    env:
-      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
+      - name: Prepare site
+        run: |
+          rm -rf /tmp/408-study-site
+          mkdir -p /tmp/408-study-site
+          cp -R output/. /tmp/408-study-site/
 
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: output
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - name: Publish to gh-pages branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin gh-pages || true
+          git switch --orphan gh-pages
+          git rm -rf . || true
+          cp -R /tmp/408-study-site/. .
+          touch .nojekyll
+          git add .
+          git commit -m "Deploy site to GitHub Pages"
+          git push --force origin gh-pages
