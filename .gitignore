@@ -1,0 +1,12 @@
+# Local source PDFs are large copyrighted study materials and are not published.
+408/*.pdf
+408/*.PDF
+数学1/*.pdf
+数学1/*.PDF
+
+# Local/runtime noise
+.DS_Store
+Thumbs.db
+*.log
+*.zip
+node_modules/
